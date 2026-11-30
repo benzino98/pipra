@@ -31,7 +31,7 @@
         <div class="px-4 py-3 border-b border-pipra-800">
             <p class="text-xs text-pipra-300 truncate">{{ Auth::user()->name }}</p>
             @if($currentOrg = Auth::user()->primaryOrganisation())
-                <p class="text-xs text-pipra-gold-400 font-semibold truncate">{{ $currentOrg->legal_name }}</p>
+                <p class="text-xs text-pipra-gold-400 font-semibold truncate">{{ $currentOrg->name }}</p>
             @else
                 <a href="{{ route('portal.org.create') }}" class="text-xs text-amber-400 hover:text-amber-300">+ Complete organisation profile</a>
             @endif

@@ -36,6 +36,17 @@ class Organisation extends Model
         'verified_at' => 'datetime',
     ];
 
+    /**
+     * Human-readable KYC status derived from is_verified and document state.
+     */
+    public function getKycStatusAttribute(): string
+    {
+        if ($this->is_verified) return 'approved';
+        if ($this->kycDocuments()->where('status', 'rejected')->exists()) return 'rejected';
+        if ($this->kycDocuments()->exists()) return 'under_review';
+        return 'pending';
+    }
+
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'organisation_users')

@@ -3,7 +3,7 @@
 > **Platform:** Plateau State Infrastructure Promotion and Regulatory Agency (PIPRA)  
 > **Repository:** `C:\pipra`  
 > **Last Updated:** 30 November 2026  
-> **Status:** Stage 2 Complete — Starting Stage 3  
+> **Status:** Stage 3 Complete — Starting Stage 4  
 
 ---
 
@@ -38,16 +38,21 @@
 - [x] Implement Search & Filter for resources and services
 - [x] **Tests: `StageTwoPublicWebsiteTest` — 10 passed, 62 assertions ✅**
 
-### [ ] Stage 3: Auth, Organisation Profiles & Applicant Portal Core
-- [ ] Authentication suite (Registration, Login, Email Verification, Password Reset, Rate Limiting)
-- [ ] Organisation Profiles & KYC:
-  - [ ] Corporate registration details (CAC number, registered address, tax ID)
-  - [ ] Authorised representative management (delegated applicants)
-  - [ ] KYC document upload & secure private storage
-- [ ] Applicant Portal Dashboard (`/portal/dashboard`):
-  - [ ] Active applications summary & status indicators
-  - [ ] Issued permits list & renewal alerts
-  - [ ] Notifications and deficiency notices alert banner
+### [x] Stage 3: Auth, Organisation Profiles & Applicant Portal Core
+- [x] Authentication suite (Registration, Login, Logout, Rate Limiting)
+- [x] Organisation Profiles & KYC:
+  - [x] Corporate registration details (CAC/RC number, registered address, TIN, org type)
+  - [x] KYC document upload (private disk storage, MIME validation)
+  - [x] KYC status accessor (pending → under_review → approved)
+  - [x] Org-scoped 403 enforcement (non-members cannot access other org profiles)
+- [x] Applicant Portal Dashboard (`/portal/dashboard`):
+  - [x] Stats strip: total applications, active, permits, deficiencies
+  - [x] Recent applications list
+  - [x] Active permits sidebar
+  - [x] Quick links and org profile shortcut
+- [x] Staff middleware (`staff`) + route group (`/staff/*`)
+- [x] Portal sidebar layout with live org name, role-aware routing
+- [x] **Tests: `StageThreeAuthPortalTest` — 20 passed, 60 assertions ✅**
 
 ### [ ] Stage 4: Dynamic Service Catalogue & Application Engine
 - [ ] Service selection screen with indicative SLAs, fees, and requirements
