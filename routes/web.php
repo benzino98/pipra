@@ -11,6 +11,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Portal\OrganisationController;
 use App\Http\Controllers\Portal\ApplicationPortalController;
+use App\Http\Controllers\Staff\StaffDashboardController;
+use App\Http\Controllers\Staff\StaffApplicationController;
+use App\Http\Controllers\Staff\StaffPermitController;
 
 /*
 |--------------------------------------------------------------------------
@@ -154,8 +157,33 @@ Route::middleware(['auth'])->prefix('portal')->name('portal.')->group(function (
 */
 
 Route::middleware(['auth', 'staff'])->prefix('staff')->name('staff.')->group(function () {
-    // Placeholder — built in Stage 5
-    Route::get('/dashboard', function () {
-        return view('staff.dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [StaffDashboardController::class, 'index'])->name('dashboard');
+
+    // Applications & Workflow Operations
+    Route::get('/applications', [StaffApplicationController::class, 'index'])->name('applications.index');
+    Route::get('/applications/{application}', [StaffApplicationController::class, 'show'])->name('applications.show');
+
+    // Workflow stage transitions
+    Route::post('/applications/{application}/screening/start', [StaffApplicationController::class, 'startScreening'])->name('applications.screening.start');
+    Route::post('/applications/{application}/screening/deficiency', [StaffApplicationController::class, 'issueDeficiency'])->name('applications.screening.deficiency');
+    Route::post('/applications/{application}/screening/complete', [StaffApplicationController::class, 'completeScreening'])->name('applications.screening.complete');
+    Route::post('/applications/{application}/assign', [StaffApplicationController::class, 'assignOfficer'])->name('applications.assign');
+    Route::post('/applications/{application}/technical-review', [StaffApplicationController::class, 'submitTechnicalReview'])->name('applications.technical_review');
+    Route::post('/applications/{application}/inspections', [StaffApplicationController::class, 'scheduleInspection'])->name('applications.inspections.schedule');
+    Route::post('/inspections/{inspection}/findings', [StaffApplicationController::class, 'recordInspectionFindings'])->name('inspections.findings');
+    Route::post('/applications/{application}/security-clearances', [StaffApplicationController::class, 'requestSecurityClearance'])->name('applications.security_clearance.request');
+    Route::post('/security-clearances/{clearance}', [StaffApplicationController::class, 'updateSecurityClearance'])->name('security_clearance.update');
+    Route::post('/applications/{application}/assessments', [StaffApplicationController::class, 'generateAssessment'])->name('applications.assessments.generate');
+    Route::post('/assessments/{assessment}/payments', [StaffApplicationController::class, 'recordPayment'])->name('assessments.payments.record');
+    Route::post('/payments/{payment}/verify', [StaffApplicationController::class, 'verifyPayment'])->name('payments.verify');
+    Route::post('/applications/{application}/decision', [StaffApplicationController::class, 'executiveDecision'])->name('applications.decision');
+    Route::post('/applications/{application}/permit', [StaffApplicationController::class, 'issuePermit'])->name('applications.permit.issue');
+    Route::post('/applications/{application}/documents/{document}/verify', [StaffApplicationController::class, 'verifyDocument'])->name('applications.documents.verify');
+
+    // Issued Permits Register
+    Route::get('/permits', [StaffPermitController::class, 'index'])->name('permits.index');
+    Route::get('/permits/{permit}', [StaffPermitController::class, 'show'])->name('permits.show');
+    Route::get('/permits/{permit}/pdf', [StaffPermitController::class, 'downloadPdf'])->name('permits.pdf');
+    Route::post('/permits/{permit}/suspend', [StaffPermitController::class, 'suspend'])->name('permits.suspend');
+    Route::post('/permits/{permit}/reinstate', [StaffPermitController::class, 'reinstate'])->name('permits.reinstate');
 });

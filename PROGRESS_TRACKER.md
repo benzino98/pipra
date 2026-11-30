@@ -3,7 +3,7 @@
 > **Platform:** Plateau State Infrastructure Promotion and Regulatory Agency (PIPRA)  
 > **Repository:** `C:\pipra`  
 > **Last Updated:** 30 November 2026  
-> **Status:** Stage 4 Complete — Ready for Stage 5  
+> **Status:** Stage 5 Complete — Ready for Stage 6  
 
 ---
 
@@ -74,25 +74,30 @@
 - [x] Interactive Deficiency Notice response engine
 - [x] **Tests: `StageFourApplicationEngineTest` — 13 passed, 50 assertions ✅**
 
-### [ ] Stage 5: Staff Back Office & Regulatory Workflow Engine
-- [ ] Staff authentication and role-based views (`/staff/dashboard`)
-- [ ] Application intake queue & completeness screening:
-  - [ ] Mark complete or issue structured Deficiency Notice
-  - [ ] Applicant resubmission workflow and notification loop
-- [ ] Assignment & Technical Review:
-  - [ ] Route to engineering/technical reviewers
-  - [ ] Technical review checklist, comments, and recommendations
-- [ ] Site Inspection Management:
-  - [ ] Scheduling, officer assignment, and field report capture (checklists, GPS, photos)
-- [ ] Security Clearance Tracking:
-  - [ ] Liaison request recording, reference number, external agency status
-- [ ] Fee Assessment & Payment Verification:
-  - [ ] Automated/manual line-item calculation based on approved fee schedule
-  - [ ] Payment gateway integration abstraction (and manual bank confirmation flow)
-- [ ] Multi-Tier Delegated Approval Gate
-- [ ] Permit Generation & Verification:
-  - [ ] Server-side PDF generation with anti-tamper watermark & sequential numbering
-  - [ ] Public verification QR code and verification endpoint (`/verify-permit/{code}`)
+### [x] Stage 5: Staff Back Office & Regulatory Workflow Engine
+- [x] Staff authentication, department attribution and role-based views (`/staff/dashboard`)
+- [x] Application intake queue & completeness screening (`/staff/applications`):
+  - [x] Officer assignment and department routing
+  - [x] Completeness confirmation gate
+  - [x] Structured Deficiency Notice issuance with SLA clock pause mechanics
+- [x] Assignment & Technical Review:
+  - [x] Route to engineering/technical reviewers
+  - [x] Technical review checklist, comments, and statutory recommendations
+- [x] Site Inspection Management:
+  - [x] Scheduling, officer assignment, and field report capture (actual GPS coordinates, findings summary, recommendation)
+- [x] Security Clearance Tracking:
+  - [x] External security liaison dossier dispatch (DSS, Nigeria Police, NSCDC)
+  - [x] Security clearance outcome tracking with SLA pause/resume
+- [x] Fee Assessment & Payment Verification:
+  - [x] Automated line-item Demand Notice calculation based on approved gazetted tariffs
+  - [x] Payment receipt logging and Finance Officer bank reconciliation gate
+- [x] Multi-Tier Delegated Approval Gate:
+  - [x] Executive approval / rejection by Director / DG with decision minutes
+- [x] Permit Generation & Public Verification:
+  - [x] DomPDF server-side PDF generation with anti-tamper watermark & sequential numbering (`PLSG/PIPRA/PERM/YYYY/XXXX`)
+  - [x] Public verification endpoint (`/verify-permit?code=...`)
+  - [x] Permit suspension and reinstatement enforcement workflow
+- [x] **Tests: `StageFiveRegulatoryWorkflowTest` — 16 passed, 71 assertions ✅**
 
 ### [ ] Stage 6: PPP Project Pipeline & Public Disclosure Module
 - [ ] Internal PPP Project Management:
