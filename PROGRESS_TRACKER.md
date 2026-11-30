@@ -1,0 +1,111 @@
+# PIPRA Digital Platform — Progress Tracker & Delivery Register
+
+> **Platform:** Plateau State Infrastructure Promotion and Regulatory Agency (PIPRA)  
+> **Repository:** `C:\pipra`  
+> **Last Updated:** 30 November 2026  
+> **Status:** Stage 2 Complete — Starting Stage 3  
+
+---
+
+## Stage Checklist & Status
+
+### [x] Stage 1: Technical Architecture & Domain Modeling
+- [x] Initialize Laravel modular monolith project structure (Laravel 12.14.1 on PHP 8.4)
+- [x] Configure database connection (`.env`, MySQL setup on `pipra_db`)
+- [x] Implement database migrations for core schema:
+  - [x] Users, Roles, Permissions (RBAC)
+  - [x] Organisations & Organisation Users (multi-tenancy)
+  - [x] Services, Form Schemas, Requirements, Fee Rules & Versions
+  - [x] Applications, Status Histories, Comments, Deficiencies & Documents
+  - [x] Inspections, Findings & Security Clearances
+  - [x] Fee Assessments, Payments & Reconciliation
+  - [x] Permits, Conditions, Verification Tokens & Renewals
+  - [x] PPP Projects, Milestones, Documents & Disclosures
+  - [x] Grievance Redress (GRM) & Audit Logs
+- [x] Create base seeders (Roles, Permissions, Sectors, Plateau LGAs, Baseline Services, PPP Projects, Sample Org)
+- [x] Verify test runner and base feature tests (`StageOneArchitectureTest` passing with 25 assertions)
+
+### [x] Stage 2: Design System & Public Institutional Website
+- [x] Configure Tailwind CSS with PIPRA custom palette (Forest Green, White, Charcoal, Muted Gold)
+- [x] Build reusable Blade components (Navbar, Footer, Hero, StatStrip, Card, Button, Form inputs, Badge, Table)
+- [x] Implement Public Navigation & Pages:
+  - [x] Homepage (`/`) with mandate overview, featured projects, service entry points, and proof points
+  - [x] About PIPRA (`/about`, `/about/mandate`, `/about/leadership`, `/about/governance`)
+  - [x] Regulatory Services & Fees (`/services`, `/services/{slug}`, `/fees`)
+  - [x] Resources & Policy Library (`/resources`, `/resources/{slug}`)
+  - [x] News & Press Releases (`/news`, `/news/{slug}`)
+  - [x] Contact & Grievance Submission (`/contact`, `/grievance`)
+- [x] Implement Search & Filter for resources and services
+- [x] **Tests: `StageTwoPublicWebsiteTest` — 10 passed, 62 assertions ✅**
+
+### [ ] Stage 3: Auth, Organisation Profiles & Applicant Portal Core
+- [ ] Authentication suite (Registration, Login, Email Verification, Password Reset, Rate Limiting)
+- [ ] Organisation Profiles & KYC:
+  - [ ] Corporate registration details (CAC number, registered address, tax ID)
+  - [ ] Authorised representative management (delegated applicants)
+  - [ ] KYC document upload & secure private storage
+- [ ] Applicant Portal Dashboard (`/portal/dashboard`):
+  - [ ] Active applications summary & status indicators
+  - [ ] Issued permits list & renewal alerts
+  - [ ] Notifications and deficiency notices alert banner
+
+### [ ] Stage 4: Dynamic Service Catalogue & Application Engine
+- [ ] Service selection screen with indicative SLAs, fees, and requirements
+- [ ] Service-specific dynamic application forms:
+  - [ ] Telecommunications Mast / Tower Erection
+  - [ ] Fibre-Optic Cable Right-of-Way (RoW) & Road Reinstatement
+  - [ ] Electricity Distribution Cable RoW & Pole Erection
+  - [ ] Annual Renewal / Regularisation of Existing Assets
+- [ ] Draft saving and resume capability
+- [ ] Secure private document upload pipeline with MIME validation & size restrictions
+- [ ] Submission processing: unique reference generation (`PIPRA-APP-2026-XXXX`) and receipt download
+
+### [ ] Stage 5: Staff Back Office & Regulatory Workflow Engine
+- [ ] Staff authentication and role-based views (`/staff/dashboard`)
+- [ ] Application intake queue & completeness screening:
+  - [ ] Mark complete or issue structured Deficiency Notice
+  - [ ] Applicant resubmission workflow and notification loop
+- [ ] Assignment & Technical Review:
+  - [ ] Route to engineering/technical reviewers
+  - [ ] Technical review checklist, comments, and recommendations
+- [ ] Site Inspection Management:
+  - [ ] Scheduling, officer assignment, and field report capture (checklists, GPS, photos)
+- [ ] Security Clearance Tracking:
+  - [ ] Liaison request recording, reference number, external agency status
+- [ ] Fee Assessment & Payment Verification:
+  - [ ] Automated/manual line-item calculation based on approved fee schedule
+  - [ ] Payment gateway integration abstraction (and manual bank confirmation flow)
+- [ ] Multi-Tier Delegated Approval Gate
+- [ ] Permit Generation & Verification:
+  - [ ] Server-side PDF generation with anti-tamper watermark & sequential numbering
+  - [ ] Public verification QR code and verification endpoint (`/verify-permit/{code}`)
+
+### [ ] Stage 6: PPP Project Pipeline & Public Disclosure Module
+- [ ] Internal PPP Project Management:
+  - [ ] 14-stage lifecycle tracking (Concept to Handback)
+  - [ ] Milestone progress, contracting authority, estimated capital value
+- [ ] PPP Disclosure Review Workflow:
+  - [ ] Redaction and publication approval gate (separating confidential vs. public data)
+  - [ ] Immutable publication history
+- [ ] Public PPP Directory (`/projects`, `/projects/pipeline`):
+  - [ ] Filtering by sector, LGA, lifecycle stage, and investment readiness
+  - [ ] Public disclosure project profile view (`/projects/{slug}`)
+- [ ] Investor Expression of Interest (EOI) & Investor Enquiry form
+
+### [ ] Stage 7: SLA Engine, Reporting, Notifications & Grievance Redress
+- [ ] SLA working-calendar calculator (Plateau working hours, public holidays, clock pauses)
+- [ ] Executive and operational dashboards:
+  - [ ] Turnaround times, bottlenecks, overdue case alerts
+  - [ ] Revenue assessment vs. verified payment reconciliation
+  - [ ] Permit expiry & renewal forecasting
+- [ ] Notification dispatch engine (email, portal inbox, deficiency alerts)
+- [ ] Grievance Redress Mechanism (GRM):
+  - [ ] Ticket submission, case assignment, response logging, resolution status
+
+### [ ] Stage 8: QA, Security Hardening, Automated Testing & Handover
+- [ ] Automated feature test suite covering all P0 requirements
+- [ ] Role and tenant isolation verification (prevent IDOR, unauthorized file access)
+- [ ] Security audit: CSRF, XSS, SQLi protection, file upload validation
+- [ ] WCAG 2.2 AA accessibility audit
+- [ ] Demo and sample dataset seeding
+- [ ] Documentation pack: Admin manual, User manual, Deployment & Backup runbooks, and Decision Log

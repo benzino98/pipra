@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" fill="none" class="h-12 w-auto">
+    <!-- Emblem Badge -->
+    <g transform="translate(10, 8)">
+        <!-- Outer Shield / Hexagonal crest -->
+        <rect x="2" y="2" width="60" height="60" rx="14" fill="#0b2e1e" stroke="#c29326" stroke-width="2.5"/>
+        <rect x="6" y="6" width="52" height="52" rx="10" fill="#11442b"/>
+        
+        <!-- Infrastructure Lines / Mast tower silhouette -->
+        <path d="M32 14 L22 50 M32 14 L42 50" stroke="#f8faf7" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M25 32 L39 32 M23 42 L41 42" stroke="#c29326" stroke-width="2" stroke-linecap="round"/>
+        
+        <!-- Signal / Broadcast arcs -->
+        <circle cx="32" cy="14" r="3" fill="#d9ab3e"/>
+        <path d="M26 12 A8 8 0 0 1 38 12" stroke="#d9ab3e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M22 9 A14 14 0 0 1 42 9" stroke="#93e0b7" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        
+        <!-- Road / Wayleave ribbon at base -->
+        <path d="M14 52 C20 48, 44 48, 50 52" stroke="#d9ab3e" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </g>
+    
+    <!-- Institutional Wordmark -->
+    <g transform="translate(85, 26)">
+        <!-- Acronym -->
+        <text x="0" y="8" font-family="'Inter', ui-sans-serif, system-ui, sans-serif" font-weight="900" font-size="28" letter-spacing="0.08em" fill="#0b2e1e">PIPRA</text>
+        <circle cx="112" cy="2" r="3.5" fill="#c29326"/>
+        
+        <!-- Subtitle Authority Label -->
+        <text x="0" y="26" font-family="'Inter', ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="9.5" letter-spacing="0.14em" fill="#185a3a">PLATEAU STATE INFRASTRUCTURE</text>
+        <text x="0" y="38" font-family="'Inter', ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="8.5" letter-spacing="0.12em" fill="#64748b">PROMOTION &amp; REGULATORY AGENCY</text>
+    </g>
+</svg>
