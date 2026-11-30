@@ -3,7 +3,7 @@
 > **Platform:** Plateau State Infrastructure Promotion and Regulatory Agency (PIPRA)  
 > **Repository:** `C:\pipra`  
 > **Last Updated:** 30 November 2026  
-> **Status:** Stage 3 Complete — Starting Stage 4  
+> **Status:** Stage 4 Complete — Ready for Stage 5  
 
 ---
 
@@ -54,16 +54,25 @@
 - [x] Portal sidebar layout with live org name, role-aware routing
 - [x] **Tests: `StageThreeAuthPortalTest` — 20 passed, 60 assertions ✅**
 
-### [ ] Stage 4: Dynamic Service Catalogue & Application Engine
-- [ ] Service selection screen with indicative SLAs, fees, and requirements
-- [ ] Service-specific dynamic application forms:
-  - [ ] Telecommunications Mast / Tower Erection
-  - [ ] Fibre-Optic Cable Right-of-Way (RoW) & Road Reinstatement
-  - [ ] Electricity Distribution Cable RoW & Pole Erection
-  - [ ] Annual Renewal / Regularisation of Existing Assets
-- [ ] Draft saving and resume capability
-- [ ] Secure private document upload pipeline with MIME validation & size restrictions
-- [ ] Submission processing: unique reference generation (`PIPRA-APP-2026-XXXX`) and receipt download
+### [x] Stage 4: Dynamic Service Catalogue & Application Engine
+- [x] Service selection screen (`/portal/apply`) with indicative SLAs, fees, and requirements
+- [x] Service-specific dynamic application forms with multi-step wizard:
+  - [x] Telecommunications Mast / Tower Erection (`TEL-MAST-01`)
+  - [x] Fibre-Optic Cable Right-of-Way (RoW) & Road Reinstatement (`ROW-FIB-01`)
+  - [x] Electricity Distribution Cable RoW & Pole Erection (`PWR-ROW-01`)
+  - [x] Annual Renewal / Regularisation of Existing Assets (`REN-REG-01`)
+- [x] Draft saving, resume & edit capability (`status = 'draft'`)
+- [x] Secure private document upload pipeline (`ApplicationDocument`) with MIME validation & size restrictions
+- [x] Submission processing:
+  - [x] Atomic sequential reference generation (`PIPRA-APP-YYYY-XXXX`)
+  - [x] Random secure tracking code (`tracking_code`)
+  - [x] Dynamic statutory fee calculation from approved fee versions & items
+  - [x] Complete status history audit trail (`ApplicationStatusHistory` + `AuditLog`)
+  - [x] Formal printable acknowledgement slip / receipt view (`/portal/applications/{application}/receipt`)
+- [x] Applications directory with status/service filtering & search (`/portal/applications`)
+- [x] Application tracking detail page with lifecycle stage progress & documents vault
+- [x] Interactive Deficiency Notice response engine
+- [x] **Tests: `StageFourApplicationEngineTest` — 13 passed, 50 assertions ✅**
 
 ### [ ] Stage 5: Staff Back Office & Regulatory Workflow Engine
 - [ ] Staff authentication and role-based views (`/staff/dashboard`)

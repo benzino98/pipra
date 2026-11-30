@@ -43,7 +43,8 @@
             @php
                 $navItems = [
                     ['route' => 'portal.dashboard', 'label' => 'Dashboard', 'icon' => '⊞'],
-                    ['route' => 'apply.start', 'label' => 'New Application', 'icon' => '＋'],
+                    ['route' => 'portal.applications.index', 'label' => 'My Applications', 'icon' => '📄'],
+                    ['route' => 'portal.applications.select_service', 'label' => 'New Application', 'icon' => '＋'],
                 ];
             @endphp
             @foreach($navItems as $item)

@@ -10,6 +10,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Portal\OrganisationController;
+use App\Http\Controllers\Portal\ApplicationPortalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -95,6 +96,9 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 // Apply shortcut (public entry)
 Route::get('/apply', function () {
+    if (auth()->check()) {
+        return redirect()->route('portal.applications.select_service');
+    }
     return redirect()->route('login')->with('info', 'Please sign in or register your corporate organisation to begin an application.');
 })->name('apply.start');
 
@@ -118,6 +122,28 @@ Route::middleware(['auth'])->prefix('portal')->name('portal.')->group(function (
         Route::put('/{organisation}', [OrganisationController::class, 'update'])->name('update');
         Route::post('/{organisation}/kyc', [OrganisationController::class, 'uploadKyc'])->name('kyc.upload');
         Route::get('/{organisation}/kyc/{document}/download', [OrganisationController::class, 'downloadKyc'])->name('kyc.download');
+    });
+
+    // Application & Permitting Engine (Org membership required)
+    Route::middleware(['has.org'])->group(function () {
+        Route::get('/apply', [ApplicationPortalController::class, 'selectService'])->name('applications.select_service');
+        Route::get('/apply/{service:slug}', [ApplicationPortalController::class, 'create'])->name('applications.create');
+        Route::post('/apply/{service:slug}', [ApplicationPortalController::class, 'store'])->name('applications.store');
+
+        Route::get('/applications', [ApplicationPortalController::class, 'index'])->name('applications.index');
+        Route::get('/applications/{application}', [ApplicationPortalController::class, 'show'])->name('applications.show');
+        Route::get('/applications/{application}/edit', [ApplicationPortalController::class, 'edit'])->name('applications.edit');
+        Route::put('/applications/{application}', [ApplicationPortalController::class, 'update'])->name('applications.update');
+        Route::post('/applications/{application}/submit', [ApplicationPortalController::class, 'submit'])->name('applications.submit');
+        Route::get('/applications/{application}/receipt', [ApplicationPortalController::class, 'receipt'])->name('applications.receipt');
+
+        // Document attachment endpoints
+        Route::post('/applications/{application}/documents', [ApplicationPortalController::class, 'uploadDocument'])->name('applications.documents.upload');
+        Route::get('/applications/{application}/documents/{document}/download', [ApplicationPortalController::class, 'downloadDocument'])->name('applications.documents.download');
+        Route::delete('/applications/{application}/documents/{document}', [ApplicationPortalController::class, 'deleteDocument'])->name('applications.documents.delete');
+
+        // Deficiency response
+        Route::post('/applications/{application}/deficiencies/{deficiency}/respond', [ApplicationPortalController::class, 'respondDeficiency'])->name('applications.deficiencies.respond');
     });
 });
 

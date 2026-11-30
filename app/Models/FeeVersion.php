@@ -41,6 +41,11 @@ class FeeVersion extends Model
         return $this->hasMany(FeeItem::class);
     }
 
+    public function feeItems(): HasMany
+    {
+        return $this->items();
+    }
+
     public function proposer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'proposed_by');
