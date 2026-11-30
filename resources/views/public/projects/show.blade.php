@@ -115,8 +115,54 @@
                 </div>
 
                 <!-- 3. Approved Public Documents -->
-                <div class="bg-white rounded-lg border border-slate-200 p-6 sm:p-8 shadow-xs">
-                    <h2 class="text-lg font-bold text-slate-900 pb-4 border-b border-slate-100 mb-6">3. Approved Public Disclosures &amp; Tender Documents</h2>
+                <div class="bg-white rounded-lg border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                        <h2 class="text-lg font-bold text-slate-900">3. Approved Public Disclosures &amp; Tender Documents</h2>
+                        @if($project->currentDisclosure)
+                            <span class="text-xs px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200">
+                                SABER Framework v{{ $project->currentDisclosure->version }}
+                            </span>
+                        @endif
+                    </div>
+
+                    @if($project->currentDisclosure)
+                        <div class="bg-slate-50 rounded-lg p-5 border border-slate-200 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Official Open-Contracting Disclosure</span>
+                                    <h3 class="text-sm font-bold text-slate-900">{{ $project->currentDisclosure->disclosure_data['project_name'] ?? $project->title }}</h3>
+                                </div>
+                                <span class="text-xs text-slate-500 font-mono">
+                                    Published: {{ $project->currentDisclosure->published_at ? \Carbon\Carbon::parse($project->currentDisclosure->published_at)->format('d M Y') : 'Active' }}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                                <div>
+                                    <span class="text-slate-500 block">Sponsoring Contracting Authority:</span>
+                                    <span class="font-bold text-slate-900 block mt-0.5">{{ $project->currentDisclosure->disclosure_data['sponsoring_agency'] ?? $project->sponsoring_mda }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block">Estimated Capital Capex:</span>
+                                    <span class="font-bold text-slate-900 block mt-0.5 font-mono">{{ $project->currentDisclosure->disclosure_data['estimated_capital_expenditure'] ?? '—' }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block">Procurement Route:</span>
+                                    <span class="font-bold text-slate-900 block mt-0.5">{{ $project->currentDisclosure->disclosure_data['procurement_route'] ?? '—' }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block">Market Engagement Status:</span>
+                                    <span class="font-bold text-slate-900 block mt-0.5">{{ $project->currentDisclosure->disclosure_data['market_engagement_status'] ?? '—' }}</span>
+                                </div>
+                            </div>
+
+                            @if($project->currentDisclosure->redaction_notes)
+                                <div class="p-3 bg-amber-50 rounded border border-amber-200 text-xs text-amber-900">
+                                    <strong class="font-bold">Redaction Notice:</strong> {{ $project->currentDisclosure->redaction_notes }}
+                                </div>
+                            @endif
+                        </div>
+                    @endif
 
                     @if($project->publicDocuments->isEmpty())
                         <div class="bg-slate-50 p-4 rounded text-xs text-slate-500 border border-slate-100">

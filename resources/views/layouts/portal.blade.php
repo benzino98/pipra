@@ -45,6 +45,7 @@
                     ['route' => 'portal.dashboard', 'label' => 'Dashboard', 'icon' => '⊞'],
                     ['route' => 'portal.applications.index', 'label' => 'My Applications', 'icon' => '📄'],
                     ['route' => 'portal.applications.select_service', 'label' => 'New Application', 'icon' => '＋'],
+                    ['route' => 'portal.notifications.index', 'label' => 'Notifications', 'icon' => '🔔'],
                 ];
             @endphp
             @foreach($navItems as $item)

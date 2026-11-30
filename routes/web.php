@@ -14,6 +14,12 @@ use App\Http\Controllers\Portal\ApplicationPortalController;
 use App\Http\Controllers\Staff\StaffDashboardController;
 use App\Http\Controllers\Staff\StaffApplicationController;
 use App\Http\Controllers\Staff\StaffPermitController;
+use App\Http\Controllers\Staff\StaffPppProjectController;
+use App\Http\Controllers\Staff\StaffInvestorEnquiryController;
+use App\Http\Controllers\Portal\NotificationController;
+use App\Http\Controllers\Staff\StaffNotificationController;
+use App\Http\Controllers\Staff\StaffReportController;
+use App\Http\Controllers\Staff\StaffGrmController;
 
 /*
 |--------------------------------------------------------------------------
@@ -72,6 +78,7 @@ Route::prefix('news')->group(function () {
 Route::get('/contact', [ContactController::class, 'contact'])->name('contact');
 Route::get('/grievance', [ContactController::class, 'grievance'])->name('grievance');
 Route::post('/grievance', [ContactController::class, 'submitGrievance'])->name('grievance.submit');
+Route::get('/grievance/track', [ContactController::class, 'trackGrievance'])->name('grievance.track');
 Route::get('/track-application', [ContactController::class, 'track'])->name('track');
 Route::get('/verify-permit', [ContactController::class, 'verifyPermit'])->name('verify.permit');
 
@@ -115,6 +122,11 @@ Route::middleware(['auth'])->prefix('portal')->name('portal.')->group(function (
 
     // Dashboard
     Route::get('/dashboard', [PortalController::class, 'dashboard'])->name('dashboard');
+
+    // Notifications Center
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read_all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     // Organisation profile
     Route::prefix('organisation')->name('org.')->group(function () {
@@ -186,4 +198,53 @@ Route::middleware(['auth', 'staff'])->prefix('staff')->name('staff.')->group(fun
     Route::get('/permits/{permit}/pdf', [StaffPermitController::class, 'downloadPdf'])->name('permits.pdf');
     Route::post('/permits/{permit}/suspend', [StaffPermitController::class, 'suspend'])->name('permits.suspend');
     Route::post('/permits/{permit}/reinstate', [StaffPermitController::class, 'reinstate'])->name('permits.reinstate');
+
+    // PPP Pipeline Projects Management
+    Route::prefix('ppp')->name('ppp.')->group(function () {
+        Route::get('/projects', [StaffPppProjectController::class, 'index'])->name('projects.index');
+        Route::get('/projects/create', [StaffPppProjectController::class, 'create'])->name('projects.create');
+        Route::post('/projects', [StaffPppProjectController::class, 'store'])->name('projects.store');
+        Route::get('/projects/{project}', [StaffPppProjectController::class, 'show'])->name('projects.show');
+        Route::get('/projects/{project}/edit', [StaffPppProjectController::class, 'edit'])->name('projects.edit');
+        Route::put('/projects/{project}', [StaffPppProjectController::class, 'update'])->name('projects.update');
+
+        // Milestones
+        Route::post('/projects/{project}/milestones', [StaffPppProjectController::class, 'addMilestone'])->name('projects.milestones.add');
+        Route::match(['put', 'patch'], '/milestones/{milestone}', [StaffPppProjectController::class, 'updateMilestone'])->name('projects.milestones.update');
+        Route::delete('/milestones/{milestone}', [StaffPppProjectController::class, 'deleteMilestone'])->name('projects.milestones.delete');
+
+        // Documents & Disclosures
+        Route::post('/projects/{project}/documents', [StaffPppProjectController::class, 'uploadDocument'])->name('projects.documents.upload');
+        Route::post('/projects/{project}/disclosures', [StaffPppProjectController::class, 'publishDisclosure'])->name('projects.disclosures.publish');
+
+        // Investor Enquiries Management
+        Route::get('/enquiries', [StaffInvestorEnquiryController::class, 'index'])->name('enquiries.index');
+        Route::get('/enquiries/{enquiry}', [StaffInvestorEnquiryController::class, 'show'])->name('enquiries.show');
+        Route::post('/enquiries/{enquiry}/assign', [StaffInvestorEnquiryController::class, 'assign'])->name('enquiries.assign');
+        Route::post('/enquiries/{enquiry}/reply', [StaffInvestorEnquiryController::class, 'reply'])->name('enquiries.reply');
+        Route::match(['post', 'patch'], '/enquiries/{enquiry}/close', [StaffInvestorEnquiryController::class, 'close'])->name('enquiries.close');
+    });
+
+    // Executive Performance & Operational Analytics
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', [StaffReportController::class, 'index'])->name('index');
+        Route::get('/export/applications', [StaffReportController::class, 'exportApplications'])->name('export.applications');
+        Route::get('/export/revenue', [StaffReportController::class, 'exportRevenue'])->name('export.revenue');
+    });
+
+    // Grievance Redress Mechanism (GRM)
+    Route::prefix('grm')->name('grm.')->group(function () {
+        Route::get('/', [StaffGrmController::class, 'index'])->name('index');
+        Route::get('/{grievance}', [StaffGrmController::class, 'show'])->name('show');
+        Route::post('/{grievance}/assign', [StaffGrmController::class, 'assign'])->name('assign');
+        Route::post('/{grievance}/respond', [StaffGrmController::class, 'respond'])->name('respond');
+        Route::match(['post', 'patch'], '/{grievance}/close', [StaffGrmController::class, 'close'])->name('close');
+    });
+
+    // Staff Regulatory Notifications & Dispatch Log
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', [StaffNotificationController::class, 'index'])->name('index');
+        Route::post('/read-all', [StaffNotificationController::class, 'markAllAsRead'])->name('read_all');
+        Route::post('/{id}/read', [StaffNotificationController::class, 'markAsRead'])->name('read');
+    });
 });

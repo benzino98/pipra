@@ -105,9 +105,29 @@
                         @endforeach
                     </select>
                 </form>
-                <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-[11px] text-slate-500">
-                    <span>Target SLA:</span>
-                    <strong class="text-emerald-700">{{ $application->service->target_sla_days }} Working Days</strong>
+                <div class="pt-2 border-t border-slate-200 text-[11px] space-y-1">
+                    <div class="flex justify-between items-center text-slate-500">
+                        <span>Target SLA:</span>
+                        <strong class="text-slate-800">{{ $application->service->target_sla_days }} Working Days ({{ ($slaMetrics['target_hours'] ?? 40) }}h)</strong>
+                    </div>
+                    <div class="flex justify-between items-center text-slate-500">
+                        <span>Working Time Elapsed:</span>
+                        <strong class="font-mono text-slate-900">{{ $slaMetrics['elapsed_working_hours'] ?? 0 }}h ({{ $slaMetrics['elapsed_working_days'] ?? 0 }}d)</strong>
+                    </div>
+                    @if(isset($slaMetrics['is_breached']) && $slaMetrics['is_breached'])
+                        <div class="p-1.5 bg-red-100 text-red-800 rounded font-bold text-center text-[10px]">
+                            ⚠️ SLA Target Breached ({{ abs($slaMetrics['remaining_hours']) }}h Overdue)
+                        </div>
+                    @elseif(isset($slaMetrics['is_paused']) && $slaMetrics['is_paused'])
+                        <div class="p-1.5 bg-amber-100 text-amber-900 rounded font-bold text-center text-[10px]">
+                            ⏸ Clock Paused: {{ $slaMetrics['pause_reason'] ?? 'Pending External Action' }}
+                        </div>
+                    @else
+                        <div class="flex justify-between items-center text-slate-500">
+                            <span>SLA Consumed:</span>
+                            <span class="font-bold text-emerald-700">{{ $slaMetrics['percentage_consumed'] ?? 0 }}%</span>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

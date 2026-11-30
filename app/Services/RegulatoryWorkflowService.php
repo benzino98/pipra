@@ -16,6 +16,7 @@ use App\Models\Permit;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\ApplicationService;
+use App\Notifications\ApplicationStatusChangedNotification;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Support\Facades\DB;
@@ -112,6 +113,17 @@ class RegulatoryWorkflowService
                 'ip_address'     => request()->ip(),
                 'user_agent'     => request()->userAgent(),
             ]);
+
+            if ($application->user) {
+                $application->user->notify(new ApplicationStatusChangedNotification(
+                    title: "Deficiency Notice Issued",
+                    message: "A deficiency notice was issued for application {$application->reference_number}: {$data['title']}. Please review and supply required corrections.",
+                    referenceNumber: $application->reference_number,
+                    actionUrl: route('portal.applications.show', $application),
+                    status: 'deficiency_issued',
+                    type: 'warning'
+                ));
+            }
 
             return $deficiency;
         });
@@ -645,6 +657,17 @@ class RegulatoryWorkflowService
                 'ip_address'     => request()->ip(),
                 'user_agent'     => request()->userAgent(),
             ]);
+
+            if ($application->user) {
+                $application->user->notify(new ApplicationStatusChangedNotification(
+                    title: "Infrastructure Permit Approved & Issued",
+                    message: "Congratulations! Your application {$application->reference_number} has been approved. Permit #{$permitNumber} is available for download in your portal.",
+                    referenceNumber: $application->reference_number,
+                    actionUrl: route('portal.applications.show', $application),
+                    status: 'permit_issued',
+                    type: 'success'
+                ));
+            }
 
             return $permit;
         });

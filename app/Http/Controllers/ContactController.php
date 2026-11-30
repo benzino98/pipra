@@ -22,6 +22,18 @@ class ContactController extends Controller
         return view('public.grievance');
     }
 
+    public function trackGrievance(Request $request): View
+    {
+        $ticketNumber = trim($request->get('ticket', ''));
+        $ticket = null;
+
+        if ($ticketNumber) {
+            $ticket = Grievance::where('ticket_number', $ticketNumber)->first();
+        }
+
+        return view('public.grievance-track', compact('ticket', 'ticketNumber'));
+    }
+
     public function submitGrievance(Request $request): RedirectResponse
     {
         $validated = $request->validate([

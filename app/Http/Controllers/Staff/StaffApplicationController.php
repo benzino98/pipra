@@ -13,6 +13,7 @@ use App\Models\Payment;
 use App\Models\User;
 use App\Models\Service;
 use App\Services\RegulatoryWorkflowService;
+use App\Services\SlaCalculatorService;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -21,7 +22,8 @@ use Illuminate\Support\Facades\Auth;
 class StaffApplicationController extends Controller
 {
     public function __construct(
-        protected RegulatoryWorkflowService $workflowService
+        protected RegulatoryWorkflowService $workflowService,
+        protected SlaCalculatorService $slaCalculator
     ) {}
 
     /**
@@ -92,8 +94,9 @@ class StaffApplicationController extends Controller
         ]);
 
         $staffUsers = User::where('is_staff', true)->orderBy('name')->get();
+        $slaMetrics = $this->slaCalculator->getApplicationSlaMetrics($application);
 
-        return view('staff.applications.show', compact('application', 'staffUsers'));
+        return view('staff.applications.show', compact('application', 'staffUsers', 'slaMetrics'));
     }
 
     /**

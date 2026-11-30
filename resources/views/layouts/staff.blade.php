@@ -44,6 +44,11 @@
                     ['route' => 'staff.dashboard', 'label' => 'Operations Dashboard', 'icon' => '⊞'],
                     ['route' => 'staff.applications.index', 'label' => 'Regulatory Queue', 'icon' => '📋'],
                     ['route' => 'staff.permits.index', 'label' => 'Issued Permits Register', 'icon' => '📜'],
+                    ['route' => 'staff.ppp.projects.index', 'label' => 'PPP Project Pipeline', 'icon' => '🏗️'],
+                    ['route' => 'staff.ppp.enquiries.index', 'label' => 'Investor Inquiries', 'icon' => '💼'],
+                    ['route' => 'staff.reports.index', 'label' => 'Executive Analytics', 'icon' => '📊'],
+                    ['route' => 'staff.grm.index', 'label' => 'Grievance Redress (GRM)', 'icon' => '⚖️'],
+                    ['route' => 'staff.notifications.index', 'label' => 'Dispatch Alerts', 'icon' => '🔔'],
                 ];
             @endphp
             @foreach($navItems as $item)

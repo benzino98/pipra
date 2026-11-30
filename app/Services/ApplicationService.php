@@ -11,6 +11,7 @@ use App\Models\FeeVersion;
 use App\Models\FeeItem;
 use App\Models\User;
 use App\Models\Organisation;
+use App\Notifications\ApplicationStatusChangedNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -187,6 +188,29 @@ class ApplicationService
                 'ip_address'     => request()->ip(),
                 'user_agent'     => request()->userAgent(),
             ]);
+
+            // Notify applicant
+            $user->notify(new ApplicationStatusChangedNotification(
+                title: "Application Received & Lodged",
+                message: "Your application {$application->reference_number} for {$application->service->name} has been received. Completeness screening has begun.",
+                referenceNumber: $application->reference_number,
+                actionUrl: route('portal.applications.show', $application),
+                status: 'submitted',
+                type: 'info'
+            ));
+
+            // Alert staff intake desk
+            $staffUsers = User::where('is_staff', true)->get();
+            foreach ($staffUsers as $staff) {
+                $staff->notify(new ApplicationStatusChangedNotification(
+                    title: "New Intake Dossier Lodged",
+                    message: "A new application {$application->reference_number} was submitted by {$application->organisation->name}. Completeness screening required.",
+                    referenceNumber: $application->reference_number,
+                    actionUrl: route('staff.applications.show', $application),
+                    status: 'submitted',
+                    type: 'info'
+                ));
+            }
 
             return $application;
         });
