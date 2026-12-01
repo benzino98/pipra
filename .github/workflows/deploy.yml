@@ -1,0 +1,213 @@
+name: CI/CD — Test & Deploy to Shared Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      force_seed:
+        description: 'Force run database seeders (php artisan db:seed --force)'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  # ============================================================================
+  # JOB 1: Automated Testing & Asset Verification
+  # ============================================================================
+  test:
+    name: Run Laravel Test Suite
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: pipra_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, gd, bcmath, zip
+          coverage: none
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Install NPM dependencies & build Vite assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Prepare CI environment & run migrations + seeders
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: pipra_db
+          DB_USERNAME: root
+          DB_PASSWORD: ci_root_password
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan migrate --force --seed
+
+      - name: Verify route cache compatibility & run PHPUnit suite
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: pipra_db
+          DB_USERNAME: root
+          DB_PASSWORD: ci_root_password
+        run: |
+          php artisan route:cache
+          php artisan route:clear
+          php -l deploy/shared-hosting/index.php
+          php -l deploy/shared-hosting/post-deploy.php
+          php artisan test
+
+  # ============================================================================
+  # JOB 2: Build Production Split Bundle & Deploy to /home/pipracom/
+  # ============================================================================
+  deploy:
+    name: Deploy to Shared Hosting
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, gd, bcmath, zip
+          coverage: none
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install production Composer dependencies (no dev packages)
+        run: composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress
+
+      - name: Install NPM dependencies & build production Vite assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Stage split deployment directories (pipra_core + public_html)
+        run: |
+          mkdir -p deploy_bundle/pipra_core deploy_bundle/public_html
+
+          # 1. Stage Laravel core files outside public_html (/home/pipracom/pipra_core)
+          cp -R app bootstrap config database resources routes storage vendor deploy_bundle/pipra_core/
+          cp artisan composer.json composer.lock deploy_bundle/pipra_core/
+
+          # Strip local/transient files from staged storage & cache
+          find deploy_bundle/pipra_core/storage -type f ! -name '.gitignore' -delete
+          find deploy_bundle/pipra_core/bootstrap/cache -type f ! -name '.gitignore' -delete
+
+          # 2. Stage web root files into public_html (/home/pipracom/public_html)
+          cp -R public/. deploy_bundle/public_html/
+          rm -f deploy_bundle/public_html/hot
+          rm -rf deploy_bundle/public_html/storage
+
+          # Use split-path index.php and install post-deployment HTTP runner
+          cp deploy/shared-hosting/index.php deploy_bundle/public_html/index.php
+          cp deploy/shared-hosting/post-deploy.php deploy_bundle/public_html/pipra-post-deploy.php
+
+      - name: Sync Core Laravel Files to /home/pipracom/pipra_core/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./deploy_bundle/pipra_core/
+          server-dir: ${{ vars.FTP_BASE_DIR }}pipra_core/
+          exclude: |
+            **/.git*
+            .env
+            .env.*
+            storage/**
+            bootstrap/cache/*.php
+
+      - name: Sync Public Web Files to /home/pipracom/public_html/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./deploy_bundle/public_html/
+          server-dir: ${{ vars.FTP_BASE_DIR }}public_html/
+          exclude: |
+            **/.git*
+            storage/**
+            .well-known/**
+            cgi-bin/**
+            error_log
+
+      - name: Run Post-Deployment Script (Migrations, Storage Link & Caches)
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}
+          FORCE_SEED: ${{ github.event.inputs.force_seed || 'false' }}
+        run: |
+          TARGET_URL="${APP_URL%/}/pipra-post-deploy.php"
+          echo "Triggering post-deployment runner at: $TARGET_URL"
+
+          SEED_HEADER="X-Deploy-Seed: auto"
+          if [ "$FORCE_SEED" = "true" ]; then
+            SEED_HEADER="X-Deploy-Seed: force"
+          fi
+
+          RESPONSE=$(curl -sS -X POST "$TARGET_URL" \
+            -H "X-Deploy-Token: $DEPLOY_SECRET" \
+            -H "$SEED_HEADER" \
+            -H "Accept: application/json" \
+            -w "\nHTTP_STATUS:%{http_code}")
+
+          HTTP_BODY=$(echo "$RESPONSE" | sed '$d')
+          HTTP_STATUS=$(echo "$RESPONSE" | tail -n1 | sed 's/HTTP_STATUS://')
+
+          echo "HTTP Status: $HTTP_STATUS"
+          echo "$HTTP_BODY"
+
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "::error::Post-deployment script failed with HTTP $HTTP_STATUS"
+            exit 1
+          fi

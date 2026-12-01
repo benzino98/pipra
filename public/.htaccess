@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Allow AutoSSL / Let's Encrypt verification while blocking hidden dotfiles (.ftp-deploy-sync-state.json, .env, .git)
+    RewriteRule ^\.well-known/ - [L]
+    RewriteRule (^\.|/\.) - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

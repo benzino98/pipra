@@ -105,12 +105,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth');
 
 // Apply shortcut (public entry)
-Route::get('/apply', function () {
-    if (auth()->check()) {
-        return redirect()->route('portal.applications.select_service');
-    }
-    return redirect()->route('login')->with('info', 'Please sign in or register your corporate organisation to begin an application.');
-})->name('apply.start');
+Route::get('/apply', [HomeController::class, 'applyStart'])->name('apply.start');
 
 /*
 |--------------------------------------------------------------------------
