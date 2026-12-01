@@ -94,7 +94,7 @@ jobs:
           php artisan test
 
   # ============================================================================
-  # JOB 2: Build Production Split Bundle & Deploy to /home/pipracom/
+  # JOB 2: Build Production Split Zip Archives & Deploy to /home/pipracom/
   # ============================================================================
   deploy:
     name: Deploy to Shared Hosting
@@ -126,62 +126,96 @@ jobs:
           npm ci
           npm run build
 
-      - name: Stage split deployment directories (pipra_core + public_html)
+      - name: Build split release archives (pipra-core.zip + pipra-public.zip)
         run: |
           mkdir -p deploy_bundle/pipra_core deploy_bundle/public_html
 
-          # 1. Stage Laravel core files outside public_html (/home/pipracom/pipra_core)
-          cp -R app bootstrap config database resources routes storage vendor deploy_bundle/pipra_core/
+          # 1. Stage Laravel core files (/home/pipracom/pipra_core)
+          cp -R app bootstrap config database resources routes vendor deploy_bundle/pipra_core/
           cp artisan composer.json composer.lock deploy_bundle/pipra_core/
 
-          # Strip local/transient files from staged storage & cache
-          find deploy_bundle/pipra_core/storage -type f ! -name '.gitignore' -delete
+          # Strip bootstrap cache artifacts
           find deploy_bundle/pipra_core/bootstrap/cache -type f ! -name '.gitignore' -delete
 
-          # 2. Stage web root files into public_html (/home/pipracom/public_html)
+          # 2. Stage web root files (/home/pipracom/public_html)
           cp -R public/. deploy_bundle/public_html/
           rm -f deploy_bundle/public_html/hot
           rm -rf deploy_bundle/public_html/storage
-
-          # Use split-path index.php and install post-deployment HTTP runner
           cp deploy/shared-hosting/index.php deploy_bundle/public_html/index.php
-          cp deploy/shared-hosting/post-deploy.php deploy_bundle/public_html/pipra-post-deploy.php
 
-      - name: Sync Core Laravel Files to /home/pipracom/pipra_core/
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: ${{ vars.FTP_PORT || 21 }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          local-dir: ./deploy_bundle/pipra_core/
-          server-dir: ${{ vars.FTP_BASE_DIR }}pipra_core/
-          exclude: |
-            **/.git*
-            .env
-            .env.*
-            storage/**
-            bootstrap/cache/*.php
+          # 3. Package into compact archives (avoids thousands of individual FTP transfers)
+          (cd deploy_bundle/pipra_core && zip -rq ../pipra-core.zip .)
+          (cd deploy_bundle/public_html && zip -rq ../pipra-public.zip .)
+          cp deploy/shared-hosting/post-deploy.php deploy_bundle/pipra-post-deploy.php
 
-      - name: Sync Public Web Files to /home/pipracom/public_html/
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: ${{ vars.FTP_PORT || 21 }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          local-dir: ./deploy_bundle/public_html/
-          server-dir: ${{ vars.FTP_BASE_DIR }}public_html/
-          exclude: |
-            **/.git*
-            storage/**
-            .well-known/**
-            cgi-bin/**
-            error_log
+          ls -lh deploy_bundle/*.zip deploy_bundle/pipra-post-deploy.php
 
-      - name: Run Post-Deployment Script (Migrations, Storage Link & Caches)
+      - name: Upload release archives & runner via FTP/FTPS (curl)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ vars.FTP_PORT || '21' }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'auto' }}
+          FTP_BASE_DIR: ${{ vars.FTP_BASE_DIR }}
+        run: |
+          BASE_DIR="${FTP_BASE_DIR#/}"
+          if [ -n "$BASE_DIR" ] && [ "${BASE_DIR: -1}" != "/" ]; then
+            BASE_DIR="${BASE_DIR}/"
+          fi
+
+          SCHEME="ftp"
+          SSL_FLAGS="--ssl -k"
+          case "$FTP_PROTOCOL" in
+            ftp)
+              SCHEME="ftp"
+              SSL_FLAGS=""
+              ;;
+            ftps)
+              SCHEME="ftp"
+              SSL_FLAGS="--ssl-reqd -k"
+              ;;
+            ftps-implicit)
+              SCHEME="ftps"
+              SSL_FLAGS="-k"
+              ;;
+            auto|*)
+              SCHEME="ftp"
+              SSL_FLAGS="--ssl -k"
+              ;;
+          esac
+
+          upload_file() {
+            local LOCAL_FILE="$1"
+            local REMOTE_PATH="$2"
+            echo "Uploading $LOCAL_FILE -> ${BASE_DIR}${REMOTE_PATH} (protocol=$FTP_PROTOCOL, port=$FTP_PORT)"
+            curl --fail --show-error --silent \
+              --retry 5 --retry-delay 5 --connect-timeout 30 \
+              --ftp-pasv --ftp-create-dirs \
+              $SSL_FLAGS \
+              --user "${FTP_USERNAME}:${FTP_PASSWORD}" \
+              -T "$LOCAL_FILE" \
+              "${SCHEME}://${FTP_SERVER}:${FTP_PORT}/${BASE_DIR}${REMOTE_PATH}" || {
+                # Fallback to plain FTP if opportunistic TLS handshake fails with FIN on shared host
+                if [ "$FTP_PROTOCOL" = "auto" ]; then
+                  echo "::warning::Opportunistic FTPS failed; retrying over plain FTP for ${REMOTE_PATH}"
+                  curl --fail --show-error --silent \
+                    --retry 3 --retry-delay 5 --connect-timeout 30 \
+                    --ftp-pasv --ftp-create-dirs \
+                    --user "${FTP_USERNAME}:${FTP_PASSWORD}" \
+                    -T "$LOCAL_FILE" \
+                    "ftp://${FTP_SERVER}:${FTP_PORT}/${BASE_DIR}${REMOTE_PATH}"
+                else
+                  return 1
+                fi
+              }
+          }
+
+          upload_file "deploy_bundle/pipra-core.zip" "pipra_core/pipra-core.zip"
+          upload_file "deploy_bundle/pipra-public.zip" "pipra_core/pipra-public.zip"
+          upload_file "deploy_bundle/pipra-post-deploy.php" "public_html/pipra-post-deploy.php"
+
+      - name: Run Post-Deployment Script (Extract, Migrate, Storage Link & Cache)
         env:
           APP_URL: ${{ secrets.APP_URL }}
           DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}

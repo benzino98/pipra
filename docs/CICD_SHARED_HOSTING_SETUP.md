@@ -82,8 +82,8 @@ Only add these if your host requires non-default settings:
 
 | Variable Name | Default | When to set |
 |:---|:---|:---|
-| `FTP_PROTOCOL` | `ftps` | Set to `ftp` if your host does not support TLS/FTPS, or `ftps-legacy` if needed |
-| `FTP_PORT` | `21` | Change if your FTP port is non-standard |
+| `FTP_PROTOCOL` | `auto` | Opportunistic FTPS (`--ssl -k`) with plain FTP fallback. Force `ftps`, `ftps-implicit`, or `ftp` if needed |
+| `FTP_PORT` | `21` | Change if your FTP port is non-standard (e.g. `990` for `ftps-implicit`) |
 | `FTP_BASE_DIR` | *(empty)* | Set ONLY if your FTP user starts above `/home/pipracom/` (unlikely on cPanel) |
 
 > **Important check on FTP Account Home Directory:**  
