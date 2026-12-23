@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\ResourceDocument;
 use App\Models\NewsPost;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ResourceController extends Controller
 {
@@ -43,12 +44,11 @@ class ResourceController extends Controller
     public function download(int $id)
     {
         $resource = ResourceDocument::where('is_active', true)->findOrFail($id);
-        $resource->increment('download_count');
 
-        // Check if file exists locally in storage
-        $filePath = storage_path('app/public/' . $resource->file_path);
-        if (file_exists($filePath)) {
-            return response()->download($filePath, $resource->title . '.' . $resource->file_extension);
+        if ($resource->file_path && Storage::disk('public')->exists($resource->file_path)) {
+            $resource->increment('download_count');
+            $safeName = (Str::slug($resource->title) ?: 'pipra-document') . '.' . ($resource->file_extension ?: 'pdf');
+            return Storage::disk('public')->download($resource->file_path, $safeName);
         }
 
         return redirect()->back()->with('error', 'The requested official document file is currently being digitized by the records office.');

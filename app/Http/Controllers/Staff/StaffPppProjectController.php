@@ -303,6 +303,25 @@ class StaffPppProjectController extends Controller
     }
 
     /**
+     * Download project dossier document (internal staff access).
+     */
+    public function downloadDocument(PppProject $project, PppProjectDocument $document)
+    {
+        if ($document->ppp_project_id !== $project->id) {
+            abort(404);
+        }
+
+        if (!$document->file_path || !Storage::disk('private')->exists($document->file_path)) {
+            return back()->with('error', 'Document file could not be located on storage.');
+        }
+
+        $ext = pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'pdf';
+        $safeName = (Str::slug($document->title) ?: 'dossier-document') . ".{$ext}";
+
+        return Storage::disk('private')->download($document->file_path, $safeName);
+    }
+
+    /**
      * Create / Publish public disclosure sheet with redaction verification.
      */
     public function publishDisclosure(Request $request, PppProject $project): RedirectResponse

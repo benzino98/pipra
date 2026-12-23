@@ -260,6 +260,7 @@
                             <th class="py-3 px-4">Public Disclosure</th>
                             <th class="py-3 px-4">Size</th>
                             <th class="py-3 px-4">Uploaded</th>
+                            <th class="py-3 px-4 text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -292,10 +293,16 @@
                                 <td class="py-3.5 px-4 text-slate-500">
                                     {{ $doc->created_at->format('M d, Y') }}
                                 </td>
+                                <td class="py-3.5 px-4 text-right">
+                                    <a href="{{ route('staff.ppp.projects.documents.download', [$project, $doc]) }}"
+                                       class="font-bold text-pipra-800 hover:underline">
+                                        Download ↓
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-slate-400">
+                                <td colspan="7" class="py-8 text-center text-slate-400">
                                     No dossier documents uploaded for this project yet.
                                 </td>
                             </tr>

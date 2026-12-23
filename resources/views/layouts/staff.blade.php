@@ -50,6 +50,9 @@
                     ['route' => 'staff.grm.index', 'label' => 'Grievance Redress (GRM)', 'icon' => '⚖️'],
                     ['route' => 'staff.notifications.index', 'label' => 'Dispatch Alerts', 'icon' => '🔔'],
                 ];
+                if (Auth::user()?->hasPermission('cms.manage') || Auth::user()?->hasRole(['system_admin', 'content_editor'])) {
+                    $navItems[] = ['route' => 'staff.resources.index', 'label' => 'Resource Library', 'icon' => '📚'];
+                }
             @endphp
             @foreach($navItems as $item)
                 <a href="{{ route($item['route']) }}"

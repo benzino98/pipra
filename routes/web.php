@@ -20,6 +20,7 @@ use App\Http\Controllers\Portal\NotificationController;
 use App\Http\Controllers\Staff\StaffNotificationController;
 use App\Http\Controllers\Staff\StaffReportController;
 use App\Http\Controllers\Staff\StaffGrmController;
+use App\Http\Controllers\Staff\StaffResourceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -42,6 +43,7 @@ Route::prefix('projects')->group(function () {
     Route::get('/', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/pipeline', [ProjectController::class, 'index'])->name('projects.pipeline');
     Route::get('/framework', [ProjectController::class, 'framework'])->name('ppp.framework');
+    Route::get('/{slug}/documents/{document}/download', [ProjectController::class, 'downloadDocument'])->name('projects.documents.download');
     Route::get('/{slug}', [ProjectController::class, 'show'])->name('projects.show');
 });
 
@@ -210,6 +212,7 @@ Route::middleware(['auth', 'staff'])->prefix('staff')->name('staff.')->group(fun
 
         // Documents & Disclosures
         Route::post('/projects/{project}/documents', [StaffPppProjectController::class, 'uploadDocument'])->name('projects.documents.upload');
+        Route::get('/projects/{project}/documents/{document}/download', [StaffPppProjectController::class, 'downloadDocument'])->name('projects.documents.download');
         Route::post('/projects/{project}/disclosures', [StaffPppProjectController::class, 'publishDisclosure'])->name('projects.disclosures.publish');
 
         // Investor Enquiries Management
@@ -241,5 +244,16 @@ Route::middleware(['auth', 'staff'])->prefix('staff')->name('staff.')->group(fun
         Route::get('/', [StaffNotificationController::class, 'index'])->name('index');
         Route::post('/read-all', [StaffNotificationController::class, 'markAllAsRead'])->name('read_all');
         Route::post('/{id}/read', [StaffNotificationController::class, 'markAsRead'])->name('read');
+    });
+
+    // Public Resource Library Management (CMS Managers / System Admins)
+    Route::prefix('resources')->name('resources.')->group(function () {
+        Route::get('/', [StaffResourceController::class, 'index'])->name('index');
+        Route::get('/create', [StaffResourceController::class, 'create'])->name('create');
+        Route::post('/', [StaffResourceController::class, 'store'])->name('store');
+        Route::get('/{resource}/edit', [StaffResourceController::class, 'edit'])->name('edit');
+        Route::put('/{resource}', [StaffResourceController::class, 'update'])->name('update');
+        Route::patch('/{resource}/toggle', [StaffResourceController::class, 'toggle'])->name('toggle');
+        Route::delete('/{resource}', [StaffResourceController::class, 'destroy'])->name('destroy');
     });
 });

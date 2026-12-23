@@ -23,6 +23,11 @@
 
 <div class="py-12 bg-pipra-sand">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        @if(session('error'))
+            <div class="mb-6 bg-amber-50 border border-amber-300 text-amber-900 rounded-lg px-4 py-3 text-xs font-medium">
+                {{ session('error') }}
+            </div>
+        @endif
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div class="lg:col-span-8 bg-white p-8 rounded-lg border border-slate-200 shadow-xs space-y-6">
                 <div>

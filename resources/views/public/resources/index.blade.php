@@ -45,6 +45,11 @@
 
 <div class="py-12 bg-pipra-sand">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        @if(session('error'))
+            <div class="mb-6 bg-amber-50 border border-amber-300 text-amber-900 rounded-lg px-4 py-3 text-xs font-medium">
+                {{ session('error') }}
+            </div>
+        @endif
         @if($resources->isEmpty())
             <div class="text-center py-16 bg-white rounded-lg border border-slate-200">
                 <h3 class="text-base font-bold text-slate-800">No documents found matching your filter</h3>
