@@ -64,7 +64,9 @@ class StageThreeAuthPortalTest extends TestCase
         $response = $this->get(route('login'));
         $response->assertStatus(200);
         $response->assertSee('Sign in to your account');
-        $response->assertSee('Evaluation / Demo Credentials');
+        $response->assertDontSee('Evaluation / Demo Credentials');
+        $response->assertDontSee('Operator@Demo2026');
+        $response->assertDontSee('Pipra@Secure2026');
     }
 
     public function test_register_page_renders(): void

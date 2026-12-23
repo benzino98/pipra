@@ -81,14 +81,6 @@
             </div>
         </div>
 
-        {{-- Demo Credentials Box --}}
-        <div class="mt-6 bg-amber-50 border border-amber-200 rounded-lg p-4 text-xs text-amber-900 space-y-1">
-            <p class="font-bold text-amber-800 mb-2">🔑 Evaluation / Demo Credentials</p>
-            <p><span class="font-semibold">Applicant:</span> lead.regulatory@plateaubroadband.ng / Operator@Demo2026</p>
-            <p><span class="font-semibold">Staff Admin:</span> admin@pipra.plateaustate.gov.ng / Pipra@Secure2026</p>
-            <p><span class="font-semibold">Director:</span> director.regulatory@pipra.plateaustate.gov.ng / Pipra@Secure2026</p>
-        </div>
-
         <p class="mt-6 text-center text-xs text-slate-500">
             <a href="{{ route('home') }}" class="hover:text-pipra-700">← Back to PIPRA public site</a>
         </p>
