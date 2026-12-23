@@ -91,14 +91,15 @@ Only add these if your host requires non-default settings:
 
 ---
 
-## 4. Branch Check (`main` vs `master`)
+## 4. Branch Check (`main` / `master`)
 
-Your local repository currently uses branch `master`. Since the workflow triggers on pushes to **`main`**, push to `main` (or rename your local branch):
+The workflow triggers automatically on pushes to either **`main`** or **`master`**:
 
 ```bash
-git branch -M main
-git push -u origin main
+git push origin master
 ```
+
+*(If you ever prefer `main`, run `git branch -M main && git push -u origin main`.)*
 
 Once pushed, open the **Actions** tab on GitHub to watch:
 1. **`Run Laravel Test Suite`**: Spins up MySQL 8.0, builds Vite assets, and runs all automated tests.
